@@ -22,13 +22,20 @@ jobs:
         run: pip install semgrep==1.187.0
 
       # auto = Semgrep's default rules for the languages found;
-      # p/secrets = hardcoded keys/tokens; p/javascript = browser code (e.g. innerHTML).
+      # p/secrets = hardcoded keys/tokens; p/javascript = browser code (e.g. innerHTML);
+      # .semgrep/custom-rules.yml = our own rules for what the packs missed.
+      - name: Check custom rules are valid
+        run: semgrep scan --validate --config .semgrep/custom-rules.yml
+
       - name: Semgrep scan (readable output)
-        run: semgrep scan --config auto --config p/secrets --config p/javascript
+        run: >-
+          semgrep scan --config auto --config p/secrets --config p/javascript
+          --config .semgrep/custom-rules.yml
 
       - name: Semgrep scan (JSON for the writeup)
         run: >-
           semgrep scan --config auto --config p/secrets --config p/javascript
+          --config .semgrep/custom-rules.yml
           --json --output semgrep-results.json
 
       - name: Save results

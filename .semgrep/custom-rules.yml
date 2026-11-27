@@ -1,0 +1,40 @@
+# Custom Semgrep rules for this project.
+# Written because Semgrep's default packs (auto, p/secrets, p/javascript) missed these:
+#  - the fake key "sk-live-..." doesn't match any real key format, and
+#  - the innerHTML write is inside a <script> tag in an .html file, where JS rules don't run.
+rules:
+  - id: hardcoded-secret-assignment
+    languages: [python]
+    severity: ERROR
+    message: >-
+      '$NAME' is set to a hard-coded string. Secrets in source code end up in git history
+      and in every copy of the repo. Read it from an environment variable instead
+      (e.g. os.environ["$NAME"]).
+    metadata:
+      category: security
+      subcategory: [secrets]
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(key|token|secret|passw).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^.{8,}$
+
+  - id: innerhtml-assignment
+    languages: [generic]
+    severity: WARNING
+    message: >-
+      Writing to .innerHTML turns text into HTML. If the text comes from users (like
+      review text from the server), an attacker can inject <script> or <img onerror=...>
+      (stored XSS). Use textContent, or build elements with createElement.
+    metadata:
+      category: security
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation (XSS)"
+    paths:
+      include:
+        - "*.html"
+        - "*.js"
+    pattern-regex: \.innerHTML\s*=(?!=)
