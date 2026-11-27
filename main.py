@@ -18,6 +18,7 @@ Run:
 Test (non-LLM paths only):
     pytest
 """
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -29,9 +30,11 @@ from pydantic import BaseModel
 
 DB_PATH = Path(__file__).parent / "bookstore.db"
 
-# VULN: hardcoded secret committed to source control
-API_KEY = "sk-live-8f3c1d9e2b7a4f60bookstore-demo-key"
-SECRET_TOKEN = "supersecret-admin-token"
+# FIXED (was hardcoded secrets): read from environment variables instead of source code.
+# Set them outside git, e.g. PowerShell: setx BOOKSTORE_API_KEY "..." (see .env.example).
+# The old values are still in git history, so in a real project they must be rotated.
+API_KEY = os.environ.get("BOOKSTORE_API_KEY")
+SECRET_TOKEN = os.environ.get("BOOKSTORE_SECRET_TOKEN")
 
 app = FastAPI(title="Vulnerable Bookstore")
 
