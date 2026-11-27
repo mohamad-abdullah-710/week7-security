@@ -96,10 +96,13 @@ class SummarizeIn(BaseModel):
 
 @app.get("/books")
 def search_books(q: str = ""):
-    # VULN: SQL injection — user input concatenated straight into the query
-    query = f"SELECT id, title, author FROM books WHERE title LIKE '%{q}%'"
+    # FIXED (was SQL injection): the search text is passed as a parameter (?), so the
+    # database always treats it as data, never as part of the SQL command.
     with closing(get_db()) as conn:
-        rows = conn.execute(query).fetchall()
+        rows = conn.execute(
+            "SELECT id, title, author FROM books WHERE title LIKE ?",
+            (f"%{q}%",),
+        ).fetchall()
     return [dict(r) for r in rows]
 
 
