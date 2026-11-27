@@ -38,9 +38,20 @@ jobs:
           --config .semgrep/custom-rules.yml
           --json --output semgrep-results.json
 
+      # SCA: checks dependency versions (requirements.txt) against known vulnerabilities.
+      # Needs a (free) Semgrep account token, stored as a GitHub secret.
+      # semgrep ci exits non-zero when it finds blocking issues, so don't stop the run.
+      - name: Semgrep Supply Chain (SCA)
+        continue-on-error: true
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+        run: semgrep ci --supply-chain --json --output sca-results.json
+
       - name: Save results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: semgrep-results-${{ github.sha }}
-          path: semgrep-results.json
+          path: |
+            semgrep-results.json
+            sca-results.json
