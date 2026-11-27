@@ -21,11 +21,15 @@ jobs:
       - name: Install Semgrep
         run: pip install semgrep==1.187.0
 
+      # auto = Semgrep's default rules for the languages found;
+      # p/secrets = hardcoded keys/tokens; p/javascript = browser code (e.g. innerHTML).
       - name: Semgrep scan (readable output)
-        run: semgrep scan --config auto
+        run: semgrep scan --config auto --config p/secrets --config p/javascript
 
       - name: Semgrep scan (JSON for the writeup)
-        run: semgrep scan --config auto --json --output semgrep-results.json
+        run: >-
+          semgrep scan --config auto --config p/secrets --config p/javascript
+          --json --output semgrep-results.json
 
       - name: Save results
         if: always()
