@@ -1,0 +1,16 @@
+# Local SQLite database created when the app or tests run
+*.db
+
+# Python cache and virtual environments
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets (never commit real keys)
+.env
+
+# Semgrep output files
+semgrep-*.json
