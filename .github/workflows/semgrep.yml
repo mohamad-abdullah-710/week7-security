@@ -1,0 +1,35 @@
+# Security scan: runs Semgrep on GitHub's Linux runner on every push and pull request.
+# (Semgrep can't run locally on this Windows machine: Smart App Control blocks semgrep.exe.)
+# Findings do not fail the run; results are shown in the log and saved as an artifact.
+name: Semgrep
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Semgrep
+        run: pip install semgrep==1.187.0
+
+      - name: Semgrep scan (readable output)
+        run: semgrep scan --config auto
+
+      - name: Semgrep scan (JSON for the writeup)
+        run: semgrep scan --config auto --json --output semgrep-results.json
+
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-results-${{ github.sha }}
+          path: semgrep-results.json
